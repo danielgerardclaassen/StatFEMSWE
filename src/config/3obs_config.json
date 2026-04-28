@@ -1,0 +1,31 @@
+{
+    "PARENT_DATASET_OPTIONS" : {
+        "FILEPATH" : "2DSWE_DATA",
+        "GROUPNAME" : "test"
+    },
+    "OBSERVATION_OPTIONS" : {
+        "DRIFTERS_NUM" : 11,
+        "OBS_BOX" : [0.0, 30000.0, 0.0, 15000.0],
+        "NOISE_STD" : 0.01,
+        "RANDOM_SEED" : 42,
+        "T_START" : 200.0,
+        "T_END" : 800.0,
+        "V_SCALE" : 1.0,
+        "BUFFER" : 1000.0
+    },
+    "SAVING_OPTIONS" : {
+        "SAVING" : true,
+        "OVERWRITE" : true,
+        "VALIDATE" : true,
+        "GROUPNAME" : "observed_001_10",
+        "METADATA" : {
+            "PARAMETERS" : {}
+        },
+        "DATASET_LABELS" : {
+            "FIELD" : "h_field_observed",
+            "TEMPORAL_COORDINATES" : "time_coords_observed",
+            "SPATIAL_COORDINATES" : "obs_coords_observed"
+        }
+
+    }
+}

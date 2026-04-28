@@ -1,0 +1,38 @@
+{
+    "SIMULATION_OPTIONS" : {
+        "T_START" : 0.0,
+        "T_END" : 1000.0,
+        "DT" : 50.0,
+        "G" : 9.81,
+        "REFERENCE_FLUID_HEIGHT" : 15.0,
+        "NU" : 10.0,
+        "MANNING_FRICTION_COEFFICIENT" : 0.01,
+        "REFERENCE_HORIZONTAL_VELOCITY_AT_INLET" : 1.25,
+        "VELOCITY_MODULATOR" : 0.75,
+        "VELOCITY_PERIOD" : 44700.0,
+        "KICK_PERIOD" : 0.0
+    },
+    "SAVING_OPTIONS": {
+        "SAVING" : true,
+        "OVERWRITE" : true,
+        "VALIDATE" : true,
+        "MESH_FILENAME" : "cylinder_funnel",
+        "MESH_TAG" : "",
+        "FILEPATH" : "2DSWE_DATA",
+        "GROUPNAME" : "test",
+        "METADATA" : {
+            "MODEL_NAME" : "2D Shallow water equations, inflow around island",
+            "NOTES" : "P2P1 with SUPG and diffusion",
+            "TYPE" : "DGP",
+            "PARAMETERS" : {}
+        },
+        "DATASET_LABELS" : {
+            "U_FIELD" : "u_field",
+            "V_FIELD" : "v_field",
+            "H_FIELD" : "h_field",
+            "TEMPORAL_COORDINATES" : "time_coords",
+            "SPATIAL_COORDINATES_V" : "node_coords_v",
+            "SPATIAL_COORDINATES_H" : "node_coords_h"
+        }
+    }
+}

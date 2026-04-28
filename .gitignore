@@ -1,0 +1,26 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+env/
+venv/
+
+# --- Jupyter Notebooks ---
+.ipynb_checkpoints
+*/.ipynb_checkpoints/*
+
+# --- VS Code ---
+.vscode/
+*.code-workspace
+
+# (If you create your environment inside the project folder)
+.conda/
+conda-env/
+
+# --- Data and Secrets ---
+.env
+data/
+figures/videos/
+*.log

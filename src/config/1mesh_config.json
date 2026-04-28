@@ -1,0 +1,64 @@
+{
+    "MESH_OPTS_DGP": {
+        "MESH_TYPE" : "DGP",
+        "BOUNDARIES" : {
+            "X_LENGTH" : 30000.0,
+            "Y_LENGTH" : 15000.0,
+            "BOUNDARY_ID_TOLERANCE" : 10.0,
+            "MESH_WIDTH" : 2500.0
+        },
+        "ISLAND" : {
+            "CENTER_X" : 8000.0,
+            "CENTER_Y" : 7500.0,
+            "RADIUS" : 800.0,
+            "MESH_WIDTH" : 80.0,
+            "REFINE_RADIUS_1" : 400.0,
+            "REFINE_RADIUS_2" : 3000.0
+        },
+        "WAKE" : {
+            "BOX_X_START" : 6000.0,
+            "BOX_X_END" : 30000.0,
+            "BOX_Y_START" : 3000.0,
+            "BOX_Y_END" : 12000.0,
+            "MESH_WIDTH" : 320.0
+        },
+        "SAVE_OPTIONS" : {
+            "SAVING" : true,
+            "OVERWRITE" : true,
+            "VALIDATE" : true,
+            "GROUPNAME" : "",
+            "OUTPUT_FILENAME" : "cylinder_funnel"
+        }
+    },
+    "MESH_OPTS_PRED": {
+        "MESH_TYPE" : "PRED",
+        "BOUNDARIES" : {
+            "X_LENGTH" : 30000.0,
+            "Y_LENGTH" : 15000.0,
+            "BOUNDARY_ID_TOLERANCE" : 10.0,
+            "MESH_WIDTH" : 2520.0
+        },
+        "ISLAND" : {
+            "CENTER_X" : 8000.0,
+            "CENTER_Y" : 7500.0,
+            "RADIUS" : 800.0,
+            "MESH_WIDTH" : 100.0,
+            "REFINE_RADIUS_1" : 400.0,
+            "REFINE_RADIUS_2" : 3000.0
+        },
+        "WAKE" : {
+            "BOX_X_START" : 6000.0,
+            "BOX_X_END" : 30000.0,
+            "BOX_Y_START" : 3000.0,
+            "BOX_Y_END" : 12000.0,
+            "MESH_WIDTH" : 340.0
+        },
+        "SAVE_OPTIONS" : {
+            "SAVING" : true,
+            "OVERWRITE" : true,
+            "VALIDATE" : true,
+            "GROUPNAME" : "",
+            "OUTPUT_FILENAME" : "cylinder_funnel"
+        }
+    }
+}

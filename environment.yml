@@ -1,0 +1,23 @@
+name: swe-statfem
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  - pip
+  - numpy
+  - pandas
+  - scipy
+  - matplotlib
+  - scikit-learn
+  - scikit-fem
+  - tqdm
+  - black
+  - pip:
+    - requests
+    - pypardiso
+    - scienceplots
+    - h5py
+    - ipykernel 
+    - ipywidgets
+    - nbformat
