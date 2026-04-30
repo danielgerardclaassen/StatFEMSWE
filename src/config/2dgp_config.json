@@ -1,7 +1,7 @@
 {
     "SIMULATION_OPTIONS" : {
         "T_START" : 0.0,
-        "T_END" : 1000.0,
+        "T_END" : 10000.0,
         "DT" : 50.0,
         "G" : 9.81,
         "REFERENCE_FLUID_HEIGHT" : 15.0,

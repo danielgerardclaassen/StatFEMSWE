@@ -13,6 +13,7 @@ from types import SimpleNamespace
 import numpy as np
 import scipy.sparse as sp
 from scipy.spatial import KDTree
+from scipy.special import gamma as gamma_func
 from scipy.sparse.linalg import spsolve
 from scipy.sparse.linalg import factorized
 try:
@@ -74,37 +75,6 @@ def eval_math_expr(expr):
     if isinstance(expr, str):
         return eval(expr, {"__builtins__": None}, {"pi": np.pi, "np": np})
     return expr
-
-# -- saving and loading --
-# def save_to_h5(filepath, groupname, data_dict, metadata, overwrite=True):
-#     """Saves dictionaries of numpy arrays to HDF5."""
-#     # Ensure filepath is a Path object
-#     filepath = Path(filepath)
-    
-#     # Create directory if it doesn't exist
-#     filepath.parent.mkdir(parents=True, exist_ok=True)
-
-#     with h5py.File(filepath, 'a') as f:
-#         if groupname in f:
-#             if overwrite:
-#                 del f[groupname]
-#             else:
-#                 raise ValueError(f"Group '{groupname}' exists in {filepath}.")
-        
-#         g = f.create_group(groupname)
-        
-#         for key, val in data_dict.items():
-#             g.create_dataset(key, data=val, compression="gzip")
-            
-#         for m_key, m_val in metadata.items():
-#             if isinstance(m_val, (dict, SimpleNamespace)):
-#                 # Convert to dict first, then dump to JSON
-#                 clean_val = sns_to_dict(m_val)
-#                 g.attrs[m_key] = json.dumps(clean_val)
-#             else:
-#                 g.attrs[m_key] = m_val
-                
-#     print(f"Successfully saved to: {filepath.name} >> [{groupname}]")
 
 def save_to_h5(filepath, groupname, data_dict, metadata, overwrite=True):
     """Saves dictionaries of numpy arrays to HDF5."""
@@ -486,20 +456,6 @@ def get_fluid_velocity(pos, t_idx, u_storage, v_storage, tree_v):
     v = get_spatial_interp(pos, tree_v, v_storage[t_idx])
     return np.array([u, v])
 
-# def simulate_all_drifters(start_positions, 
-#                           t_start, 
-#                           t_end, 
-#                           u_storage, 
-#                           v_storage, 
-#                           h_storage, 
-#                           basis_v, 
-#                           basis_h, 
-#                           native_dt=50, 
-#                           noise_scale=0.01, 
-#                           island_center=np.array([8000.0, 7500.0]), 
-#                           island_radius=800.0, 
-#                           v_scale=1.0):
-
 def simulate_all_drifters(start_positions, 
                           t_start, 
                           t_end, 
@@ -521,21 +477,15 @@ def simulate_all_drifters(start_positions,
     # 1. Setup indices and time
     start_idx = int(t_start // native_dt)
     end_idx = int(t_end // native_dt)
-    num_steps = end_idx - start_idx
-    times = np.linspace(t_start, t_end, num_steps)
-    
-    # 2. Define the Box (Mesh Limits)
-    # x_min, y_min = np.min(basis_v.doflocs, axis=1)
-    # x_max, y_max = np.max(basis_v.doflocs, axis=1)
+    num_steps = end_idx - start_idx + 1
+    times = np.arange(start_idx, end_idx + 1) * native_dt
     
     x_min, x_max, y_min, y_max = bounding_box_x0, bounding_box_x1, bounding_box_y0, bounding_box_y1
 
     N = start_positions.shape[0]
     all_paths = np.full((num_steps, N, 2), np.nan)
     all_h_obs = np.full((num_steps, N), np.nan)
-    
-    # t_v = KDTree(basis_v.doflocs.T)
-    # t_h = KDTree(basis_h.doflocs.T)
+
     t_v = KDTree(v_coords)
     t_h = KDTree(h_coords)
     
@@ -598,3 +548,120 @@ def simulate_all_drifters(start_positions,
         'paths': all_paths,
         'h_observations': all_h_obs
     }
+
+# -- statistical functions -- 
+
+def matern_spectral_density_2d(omega_sq, nu, ell, rho):
+    """
+    Spectral density of 2D Matérn kernel.
+    S(w) = C * (2nu/l^2 + w^2)^-(nu + d/2)
+    """
+    dim = 2
+    
+    coeff = (rho**2) * (4 * np.pi)**(dim / 2) * gamma_func(nu + dim / 2) / gamma_func(nu)
+    coeff *= (2 * nu / ell**2)**nu
+    
+    base = (2 * nu / ell**2) + omega_sq
+    return coeff * (base ** -(nu + dim / 2))
+
+def get_2d_dirichlet_eigeninfo(rank, Lx, Ly):
+    """
+    Generates indices (kx, ky) and eigenvalues for Dirichlet BCs.
+    """
+    # 1. Generate a grid of positive integer wavenumbers (k >= 1)
+    # We need enough to find the 'rank' smallest eigenvalues.
+    K_max = int(np.sqrt(rank) * 2) + 2 
+    k_range = np.arange(1, K_max + 1)
+    kx, ky = np.meshgrid(k_range, k_range)
+    
+    kx = kx.flatten()
+    ky = ky.flatten()
+    
+    # 2. Compute Eigenvalues (Laplacian Spectrum for Dirichlet)
+    # Frequency is (k * pi) / L
+    freq_x = (np.pi * kx) / Lx
+    freq_y = (np.pi * ky) / Ly
+    
+    eigenvalues = freq_x**2 + freq_y**2
+    
+    # 3. Sort by eigenvalue (low freq -> high freq)
+    idx_sorted = np.argsort(eigenvalues)
+    
+    # 4. Keep top modes
+    idx_keep = idx_sorted[:rank]
+    
+    return kx[idx_keep], ky[idx_keep], eigenvalues[idx_keep]
+
+def eval_sine_basis_1d(x, k, L):
+    """Evaluates 1D Sine Basis at points x for wavenumber k."""
+    # Dirichlet Eigenfunctions: sqrt(2/L) * sin(k * pi * x / L)
+    # Note: x should be in the range [0, L]
+    cn = np.sqrt(2.0 / L)
+    return cn * np.sin(np.pi * k * x / L)
+
+def build_dirichlet_hilbert_factor(basis_coords, 
+                                   params, 
+                                   rank, 
+                                   Lx, 
+                                   Ly):
+    """
+    Constructs the Low-Rank Factor L using Dirichlet Zero BCs.
+    """
+    rho, ell = params[0], params[1]
+    nu = 1.5 # Or whatever nu you are using
+    
+    # 1. Get Dirichlet Spectral Info
+    kx_vec, ky_vec, lambda_vec = get_2d_dirichlet_eigeninfo(rank, Lx, Ly)
+    
+    # 2. Calculate Spectral Density
+    # The Matern spectral density function remains the same
+    spectral_densities = matern_spectral_density_2d(lambda_vec, nu, ell, rho)
+    
+    # 3. Evaluate Eigenfunctions
+    x_coords = basis_coords[:, 0]
+    y_coords = basis_coords[:, 1]
+    
+    n_nodes = len(x_coords)
+    actual_rank = len(kx_vec)
+    
+    Phi = np.zeros((n_nodes, actual_rank))
+    
+    for i in range(actual_rank):
+        # Evaluate X-sine-basis
+        val_x = eval_sine_basis_1d(x_coords, kx_vec[i], Lx)
+        
+        # Evaluate Y-sine-basis
+        val_y = eval_sine_basis_1d(y_coords, ky_vec[i], Ly)
+        
+        Phi[:, i] = val_x * val_y
+        
+    # 4. Construct L (The approximate factor of the covariance matrix)
+    L_true = Phi * np.sqrt(spectral_densities)
+    return L_true
+
+def build_L_for_islandSWE(basis_coords,
+                          params,
+                          rank,
+                          Lx,
+                          Ly,
+                          island_indices):
+    """Builds the L_factor for the dirichlet-zero hilbert GP over a domain, conditioning zero on island boundary indices
+
+    Args:
+        basis_coords (_type_): _description_
+        params (_type_): _description_
+        rank (_type_): _description_
+        Lx (_type_): _description_
+        Ly (_type_): _description_
+        island_indices (bool): _description_
+
+    Returns:
+        _type_: L_factor for the required domain
+    """
+    L_true = build_dirichlet_hilbert_factor(basis_coords, params, rank, Lx, Ly)
+    basis_coords_island = basis_coords[island_indices]
+    L_island = build_dirichlet_hilbert_factor(basis_coords_island, params, rank, Lx, Ly)
+    K_obs = L_island @ L_island.T + 1e-6 * np.eye(len(L_island))
+    sol = np.linalg.solve(K_obs, L_island) 
+    Projection = L_island.T @ sol
+    return L_true @ np.linalg.cholesky(np.eye(rank) - Projection)

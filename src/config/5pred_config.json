@@ -1,0 +1,40 @@
+{
+    "PARENT_DATASET_OPTIONS": {
+        "FILEPATH": "2DSWE_DATA",
+        "SPINUP_GROUPNAME": "test_001_10_testspinup",
+        "OBS_GROUPNAME": "test_001_10"
+    },
+    "FILTER_OPTIONS": {
+        "OBS_NOISE_STD": 0.01,
+        "RUN_SMOOTHER": true
+    },
+    "SAVING_OPTIONS": {
+        "SAVING": true,
+        "OVERWRITE": true,
+        "VALIDATE": true,
+        "GROUPNAME": "pred_filter",
+        "MESH_FILENAME" : "cylinder_funnel",
+        "MESH_TAG" : "",
+        "METADATA" : {
+            "TYPE" : "PRED",
+            "PARAMETERS" : {}
+        },
+        "DATASET_LABELS": {
+            "PRIOR": {
+                "UVH_FIELD_MEAN": "uvh_prior_mean",
+                "UVH_FIELD_L": "uvh_prior_l"
+            },
+            "POSTERIOR": {
+                "UVH_FIELD_MEAN": "uvh_post_mean",
+                "UVH_FIELD_L": "uvh_post_l"
+            },
+            "SMOOTHED": {
+                "UVH_FIELD_MEAN": "uvh_smooth_mean",
+                "UVH_FIELD_L": "uvh_smooth_l"
+            },
+            "SPATIAL_COORDINATES_V": "node_coords_v",
+            "SPATIAL_COORDINATES_H": "node_coords_h",
+            "TEMPORAL_COORDINATES": "time_coords"
+        }
+    }
+}

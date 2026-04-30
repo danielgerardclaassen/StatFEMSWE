@@ -4,12 +4,12 @@
         "GROUPNAME" : "test"
     },
     "OBSERVATION_OPTIONS" : {
-        "DRIFTERS_NUM" : 11,
+        "DRIFTERS_NUM" : 10,
         "OBS_BOX" : [0.0, 30000.0, 0.0, 15000.0],
         "NOISE_STD" : 0.01,
         "RANDOM_SEED" : 42,
-        "T_START" : 200.0,
-        "T_END" : 800.0,
+        "T_START" : 3000.0,
+        "T_END" : 7000.0,
         "V_SCALE" : 1.0,
         "BUFFER" : 1000.0
     },
@@ -17,7 +17,7 @@
         "SAVING" : true,
         "OVERWRITE" : true,
         "VALIDATE" : true,
-        "GROUPNAME" : "observed_001_10",
+        "GROUPNAME" : "001_10",
         "METADATA" : {
             "PARAMETERS" : {}
         },
